@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Campus Connectivity Assistant (Demo)</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #0f172a;
+        color: #e5e7eb;
+        margin: 0;
+        padding: 0;
+    }
+
+    header {
+        background: #020617;
+        padding: 15px;
+        text-align: center;
+        font-size: 1.4rem;
+        font-weight: bold;
+    }
+
+    .container {
+        padding: 20px;
+        max-width: 800px;
+        margin: auto;
+    }
+
+    .card {
+        background: #020617;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.4);
+    }
+
+    .status {
+        font-size: 1.3rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .good { color: #22c55e; }
+    .medium { color: #facc15; }
+    .bad { color: #ef4444; }
+
+    button {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+    button:hover {
+        background: #1d4ed8;
+    }
+
+    .suggestion {
+        font-size: 1.1rem;
+        margin-top: 10px;
+    }
+
+    footer {
+        text-align: center;
+        font-size: 0.9rem;
+        opacity: 0.7;
+        margin-top: 40px;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+📶 Smart Campus Connectivity Assistant (Live Demo)
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <div class="status" id="networkStatus">Checking network...</div>
+        <p><strong>Connection Type:</strong> <span id="type">-</span></p>
+        <p><strong>Estimated Speed:</strong> <span id="speed">-</span> Mbps</p>
+        <p><strong>Latency (RTT):</strong> <span id="rtt">-</span> ms</p>
+    </div>
+
+    <div class="card">
+        <h3>📌 Task Safety Advisor</h3>
+        <div class="suggestion" id="taskSuggestion">Analyzing...</div>
+    </div>
+
+    <div class="card">
+        <h3>🔄 Live Check</h3>
+        <button onclick="checkNetwork()">Recheck Network</button>
+    </div>
+
+</div>
+
+<footer>
+Prototype demo • Uses real browser network APIs
+</footer>
+
+<script>
+function checkNetwork() {
+
+    if (!navigator.onLine) {
+        updateStatus("No Internet Connection", "bad");
+        document.getElementById("taskSuggestion").innerText =
+            "❌ Do not attempt submissions or payments.";
+        return;
+    }
+
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+
+    if (!conn) {
+        updateStatus("Network API not supported", "medium");
+        return;
+    }
+
+    const speed = conn.downlink;
+    const rtt = conn.rtt;
+    const type = conn.effectiveType;
+
+    document.getElementById("speed").innerText = speed;
+    document.getElementById("rtt").innerText = rtt;
+    document.getElementById("type").innerText = type.toUpperCase();
+
+    if (speed >= 10 && rtt < 100) {
+        updateStatus("Strong Network ✅", "good");
+        document.getElementById("taskSuggestion").innerText =
+            "✅ Safe for payments, submissions, downloads, AI tools.";
+    }
+    else if (speed >= 3) {
+        updateStatus("Moderate Network ⚠️", "medium");
+        document.getElementById("taskSuggestion").innerText =
+            "⚠️ OK for browsing & coding. Avoid payments.";
+    }
+    else {
+        updateStatus("Weak Network ❌", "bad");
+        document.getElementById("taskSuggestion").innerText =
+            "❌ Move to Library / Hotspot zone for reliable connection.";
+    }
+}
+
+function updateStatus(text, level) {
+    const statusEl = document.getElementById("networkStatus");
+    statusEl.innerText = text;
+    statusEl.className = "status " + level;
+}
+
+// Auto update when network changes
+if (navigator.connection) {
+    navigator.connection.addEventListener("change", checkNetwork);
+}
+
+checkNetwork();
+</script>
+
+</body>
+</html>
